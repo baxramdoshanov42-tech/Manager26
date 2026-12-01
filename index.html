@@ -426,8 +426,15 @@ button:focus-visible,.tab:focus-visible,input:focus-visible{outline:2px solid va
   try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}}catch(e){}
   if(window.claude&&window.claude.use)return;
   var cfg={apiKey:"AIzaSyC-1DcHa1Zmo9AbA6qpSuLV2fRxt8wmqp8",authDomain:"karyera26.firebaseapp.com",projectId:"karyera26",storageBucket:"karyera26.firebasestorage.app",messagingSenderId:"459588588207",appId:"1:459588588207:web:539726cb70aeb8338f3a5a"};
+  function enc(v){if(Array.isArray(v))return v.map(function(x){return Array.isArray(x)?{__a:enc(x)}:enc(x)});if(v&&v.constructor===Object){var o={};for(var k in v)o[k]=enc(v[k]);return o}return v}
+  function dec(v){if(Array.isArray(v))return v.map(dec);if(v&&v.constructor===Object){var ks=Object.keys(v);if(ks.length===1&&ks[0]==='__a')return dec(v.__a);var o={};ks.forEach(function(k){o[k]=dec(v[k])});return o}return v}
+  function wSnap(x){return{exists:x.exists,id:x.id,data:function(){var d=x.data();return d?dec(d):d}}}
+  function wQS(q){var ds=q.docs.map(wSnap);return{docs:ds,empty:q.empty,size:q.size,forEach:function(f){ds.forEach(f)}}}
+  function wDoc(r){return{set:function(d,o){return r.set(enc(d),o)},update:function(d){return r.update(enc(d))},get:async function(){return wSnap(await r.get())},onSnapshot:function(cb,er){return r.onSnapshot(function(x){cb(wSnap(x))},er)},delete:function(){return r.delete()}}}
+  function wCol(c){return{onSnapshot:function(cb,er){return c.onSnapshot(function(q){cb(wQS(q))},er)},get:async function(){return wQS(await c.get())},doc:function(i){return wDoc(c.doc(i))}}}
+  function wDb(d){return{doc:function(p){return wDoc(d.doc(p))},collection:function(p){return wCol(d.collection(p))}}}
   var db=null;
-  try{if(window.firebase){firebase.initializeApp(cfg);db=firebase.firestore()}}catch(e){db=null}
+  try{if(window.firebase){firebase.initializeApp(cfg);db=wDb(firebase.firestore())}}catch(e){db=null}
   var uid=null;
   try{var tu=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;if(tu&&tu.id)uid='tg'+tu.id}catch(e){}
   if(!uid){try{uid=localStorage.getItem('k26uid');if(!uid){uid='w'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('k26uid',uid)}}catch(e){uid='w'+Math.random().toString(36).slice(2,12)}}
